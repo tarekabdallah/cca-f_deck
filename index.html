@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCA-F Prep Brief — Metrik/ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg:#0A0B0D; --bg-2:#0E1014;
+    --surface:#101319; --surface-2:#161A21;
+    --border:#23272F; --border-2:#2D323C;
+    --text:#F2F3F5; --text-dim:#969CA6; --mono-dim:#6A717C;
+    --accent:#2F6BFF; --accent-text:#4C84FF;
+    --accent-soft:rgba(47,107,255,.12); --accent-line:rgba(47,107,255,.32);
+    --on-accent:#05070C;
+    --green:#34D08A; --amber:#F2A93B; --red:#EF5350;
+    --grid:rgba(255,255,255,.022);
+    --shadow:0 24px 60px rgba(0,0,0,.55);
+    --ff-sans:"Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --ff-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  [data-theme="light"]{
+    --bg:#F4F6F9; --bg-2:#EEF1F5;
+    --surface:#FFFFFF; --surface-2:#F1F4F8;
+    --border:#E1E5EB; --border-2:#D3D8E0;
+    --text:#0B0D11; --text-dim:#565D67; --mono-dim:#7C838E;
+    --accent:#2F6BFF; --accent-text:#1F52D6;
+    --accent-soft:rgba(47,107,255,.09); --accent-line:rgba(47,107,255,.30);
+    --on-accent:#05070C;
+    --green:#16955F; --amber:#B9791C; --red:#D14039;
+    --grid:rgba(11,13,17,.045);
+    --shadow:0 22px 50px rgba(20,30,50,.12);
+  }
+
+  /* ============ BASE ============ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--ff-sans);
+    background:var(--bg); color:var(--text);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    transition:background .4s ease,color .4s ease;
+  }
+  .grid-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:54px 54px;
+    -webkit-mask-image:radial-gradient(ellipse 120% 90% at 50% 38%,#000 55%,transparent 100%);
+            mask-image:radial-gradient(ellipse 120% 90% at 50% 38%,#000 55%,transparent 100%);
+  }
+
+  a{color:var(--accent-text);text-decoration:none}
+
+  /* ============ CHROME ============ */
+  .chrome{
+    position:fixed; left:0; right:0; z-index:30;
+    display:flex; align-items:center; gap:18px;
+    padding:0 clamp(18px,3vw,40px);
+    height:60px;
+    font-family:var(--ff-mono);
+    pointer-events:none;
+  }
+  .chrome > *{pointer-events:auto}
+  .chrome-top{top:0; border-bottom:1px solid var(--border)}
+  .chrome-bottom{bottom:0; height:54px; border-top:1px solid var(--border)}
+  .chrome::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.72;z-index:-1;backdrop-filter:blur(6px)}
+
+  .wordmark{display:flex;align-items:center;gap:10px;font-family:var(--ff-sans);font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+  .mk-box{
+    display:grid;place-items:center;width:24px;height:24px;border-radius:5px;
+    border:1.5px solid var(--accent); color:var(--accent-text);
+    font-weight:800;font-size:14px;line-height:1;
+  }
+  .slash{color:var(--accent-text);font-weight:600}
+
+  .deck-tag{font-size:11px;letter-spacing:.22em;color:var(--mono-dim);white-space:nowrap}
+  .spacer{flex:1}
+
+  .controls{display:flex;align-items:center;gap:8px}
+  .ctrl{
+    display:grid;place-items:center;width:34px;height:34px;border-radius:7px;
+    background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+    cursor:pointer; transition:.18s ease;
+  }
+  .ctrl:hover{color:var(--text);border-color:var(--border-2);background:var(--surface-2)}
+  .ctrl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ctrl svg{width:16px;height:16px;display:block}
+  .ctrl.is-on{color:var(--accent-text);border-color:var(--accent-line)}
+
+  /* bottom bar bits */
+  .section-tag{font-size:11px;letter-spacing:.2em;color:var(--accent-text);white-space:nowrap}
+  .progress{flex:1;height:2px;background:var(--border);border-radius:2px;overflow:hidden;max-width:none}
+  .progress-fill{height:100%;width:11%;background:var(--accent);transition:width .45s cubic-bezier(.22,1,.36,1)}
+  .counter{font-size:11px;letter-spacing:.14em;color:var(--mono-dim);white-space:nowrap}
+  .counter b{color:var(--text);font-weight:700}
+  .keyhint{font-size:11px;letter-spacing:.16em;color:var(--mono-dim);white-space:nowrap}
+  @media(max-width:680px){.keyhint,.deck-tag{display:none}}
+
+  /* nav chevrons */
+  .navbtns{display:flex;gap:6px}
+  .navbtn{
+    display:grid;place-items:center;width:30px;height:30px;border-radius:6px;
+    background:var(--surface);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;transition:.18s ease;
+  }
+  .navbtn:hover{color:var(--accent-text);border-color:var(--accent-line)}
+  .navbtn:disabled{opacity:.35;cursor:default;color:var(--mono-dim)}
+  .navbtn svg{width:15px;height:15px}
+
+  /* ============ STAGE / SLIDES ============ */
+  .stage{position:fixed;inset:0;z-index:10}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    padding:84px clamp(20px,5vw,72px) 74px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .42s ease,visibility .42s;
+  }
+  .slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
+  .slide-inner{
+    width:100%;max-width:1180px;
+    max-height:100%;overflow-y:auto;
+    transform:translateY(14px);transition:transform .5s cubic-bezier(.22,1,.36,1);
+    scrollbar-width:thin;
+  }
+  .slide.is-active .slide-inner{transform:none}
+  .slide-inner::-webkit-scrollbar{width:6px}
+  .slide-inner::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}
+
+  /* ============ SHARED TYPE / BLOCKS ============ */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--ff-mono);font-size:clamp(11px,1.1vw,13px);
+    letter-spacing:.22em;color:var(--accent-text);text-transform:uppercase;margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--accent);display:inline-block}
+
+  .display{
+    font-weight:800;letter-spacing:-.025em;line-height:.98;text-transform:uppercase;
+    font-size:clamp(2rem,5vw,3.6rem);
+  }
+  .display.hero{font-size:clamp(2.6rem,7.2vw,6rem);line-height:.92}
+  .accent-line{
+    font-family:var(--ff-mono);font-size:clamp(.85rem,1.4vw,1.1rem);
+    letter-spacing:.16em;color:var(--accent-text);text-transform:uppercase;font-weight:500;
+  }
+  .lead{font-size:clamp(1.05rem,1.55vw,1.4rem);line-height:1.55;color:var(--text-dim);max-width:62ch;font-weight:400}
+  .lead b,.lead strong{color:var(--text);font-weight:600}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--ff-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;
+    padding:7px 13px;border-radius:999px;border:1px solid var(--border-2);color:var(--text-dim);background:var(--surface);
+  }
+  .chip--amber{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
+  .chip--accent{color:var(--accent-text);border-color:var(--accent-line);background:var(--accent-soft)}
+
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mono-dim);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--mono-dim) 18%,transparent)}
+  .dot.g{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 20%,transparent)}
+  .dot.a{background:var(--amber);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 20%,transparent)}
+  .dot.r{background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 20%,transparent)}
+  .dot.b{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:13px 18px;border-bottom:1px solid var(--border);
+    font-family:var(--ff-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mono-dim);
+  }
+  .panel-head .live{display:flex;align-items:center;gap:8px;color:var(--accent-text)}
+
+  /* ============ SLIDE 1: TITLE ============ */
+  .title-grid{display:grid;grid-template-columns:1.55fr .9fr;gap:clamp(28px,5vw,64px);align-items:center}
+  @media(max-width:860px){.title-grid{grid-template-columns:1fr;gap:34px}}
+  .title-main .display{margin:6px 0 20px}
+  .title-foot{margin-top:30px;font-family:var(--ff-mono);font-size:12.5px;letter-spacing:.16em;color:var(--mono-dim);text-transform:uppercase}
+  .title-foot b{color:var(--text);font-weight:700}
+
+  .result-card{padding:24px}
+  .result-num{font-family:var(--ff-mono);font-weight:700;font-size:clamp(3.2rem,7vw,4.6rem);line-height:1;letter-spacing:-.02em;color:var(--text)}
+  .result-num span{font-size:.34em;color:var(--mono-dim);letter-spacing:0}
+  .result-meta{display:flex;flex-direction:column;gap:11px;margin-top:20px;border-top:1px solid var(--border);padding-top:18px}
+  .result-meta .r{display:flex;align-items:center;justify-content:space-between;font-family:var(--ff-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mono-dim)}
+  .result-meta .r b{color:var(--text);font-weight:700;display:flex;align-items:center;gap:8px}
+
+  /* ============ SLIDE 2: COMPARE ============ */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:30px 0 26px}
+  @media(max-width:760px){.compare{grid-template-columns:1fr}}
+  .compare-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+  .compare-card.bad{border-color:var(--accent-line)}
+  .compare-card h3{font-family:var(--ff-mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mono-dim);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .compare-card.bad h3{color:var(--accent-text)}
+  .compare-card p{font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.5;color:var(--text);font-weight:500}
+  .compare-card p + p{margin-top:12px;color:var(--text-dim);font-weight:400}
+  .punch{
+    display:flex;align-items:center;gap:14px;padding:18px 22px;border-radius:12px;
+    background:var(--accent-soft);border:1px solid var(--accent-line);
+    font-family:var(--ff-mono);font-size:clamp(.95rem,1.5vw,1.2rem);letter-spacing:.04em;text-transform:uppercase;font-weight:500;color:var(--accent-text);
+  }
+  .punch::before{content:"►";font-size:.7em;color:var(--accent)}
+
+  /* ============ SLIDE 3: FACTS ============ */
+  .stat-strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);margin:28px 0 24px}
+  @media(max-width:760px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:20px 22px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .stat .k{display:block;font-family:var(--ff-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mono-dim);margin-bottom:9px}
+  .stat .v{font-family:var(--ff-mono);font-weight:700;font-size:clamp(1.4rem,2.4vw,2.1rem);letter-spacing:-.01em;color:var(--text)}
+  .stat .v.accent{color:var(--accent-text)}
+  .facts-foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:6px}
+  .domains-line{font-family:var(--ff-mono);font-size:clamp(.78rem,1.2vw,.95rem);letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-top:18px}
+  .domains-line b{color:var(--accent-text);font-weight:700}
+
+  /* ============ SLIDE 4: PROCTORING ============ */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr}}
+  .col-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 0}
+  .col-card .ch{padding:14px 20px;border-bottom:1px solid var(--border);font-family:var(--ff-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mono-dim)}
+  .col-card.watch .ch{color:var(--red)}
+  .col-card.set .ch{color:var(--green)}
+  .ulist{list-style:none;padding:8px 20px 14px}
+  .ulist li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;font-size:clamp(.96rem,1.3vw,1.1rem);line-height:1.4;color:var(--text)}
+  .ulist li .dot{margin-top:7px}
+
+  /* ============ SLIDE 5: WHAT'S HARD (dashboard) ============ */
+  .drows{display:flex;flex-direction:column}
+  .drow{
+    display:grid;grid-template-columns:74px 1.05fr 2fr auto;gap:18px;align-items:center;
+    padding:16px 20px;border-bottom:1px solid var(--border);border-left:3px solid transparent;
+  }
+  .drow:last-child{border-bottom:none}
+  .drow.r{border-left-color:var(--red)}
+  .drow.a{border-left-color:var(--amber)}
+  .drow-idx{font-family:var(--ff-mono);font-size:12px;letter-spacing:.08em;color:var(--mono-dim)}
+  .drow-name{font-weight:700;font-size:clamp(.98rem,1.4vw,1.18rem);letter-spacing:-.01em;text-transform:uppercase}
+  .drow-note{font-size:clamp(.9rem,1.25vw,1.04rem);color:var(--text-dim);line-height:1.4}
+  .drow-tag{font-family:var(--ff-mono);font-size:11px;font-weight:700;letter-spacing:.1em;padding:6px 11px;border-radius:6px;white-space:nowrap;text-align:center}
+  .drow.r .drow-tag{color:var(--red);border:1px solid color-mix(in srgb,var(--red) 50%,transparent);background:color-mix(in srgb,var(--red) 9%,transparent)}
+  .drow.a .drow-tag{color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 50%,transparent);background:color-mix(in srgb,var(--amber) 9%,transparent)}
+  @media(max-width:760px){
+    .drow{grid-template-columns:1fr auto;grid-template-areas:"idx tag" "name name" "note note";gap:6px 12px}
+    .drow-idx{grid-area:idx}.drow-tag{grid-area:tag}.drow-name{grid-area:name}.drow-note{grid-area:note}
+  }
+  .dash-foot{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--border)}
+  .dash-foot .df{flex:1;min-width:140px;padding:14px 20px;border-right:1px solid var(--border);font-family:var(--ff-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mono-dim)}
+  .dash-foot .df:last-child{border-right:none}
+  .dash-foot .df b{display:block;margin-top:6px;color:var(--text);font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+  .dash-foot .df.hot b{color:var(--amber)}
+
+  /* SLIDE 4 (rebuilt): trap cards */
+  .tcards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  @media(max-width:760px){.tcards{grid-template-columns:1fr}}
+  .tcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:11px}
+  .tcard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--border)}
+  .tcard-name{font-weight:700;font-size:clamp(.98rem,1.45vw,1.18rem);letter-spacing:-.01em;text-transform:uppercase}
+  .tcard-row{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:baseline}
+  .tlabel{font-family:var(--ff-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .tlabel.caught{color:var(--mono-dim)}
+  .tlabel.trap{color:var(--red)}
+  .tlabel.fix{color:var(--accent-text)}
+  .ttext{font-size:clamp(.9rem,1.2vw,1.02rem);line-height:1.4;color:var(--text)}
+  .ttext code{font-family:var(--ff-mono);font-size:.86em;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--accent-text)}
+  @media(max-width:520px){.tcard-row{grid-template-columns:1fr;gap:3px}}
+
+  /* ============ SLIDE 6: ROADMAP (pipeline) ============ */
+  .pipeline{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:30px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+  @media(max-width:920px){.pipeline{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.pipeline{grid-template-columns:repeat(2,1fr)}}
+  .stage-card{padding:20px 18px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);position:relative}
+  .stage-num{display:flex;align-items:center;gap:10px;font-family:var(--ff-mono);font-size:12px;color:var(--mono-dim);letter-spacing:.1em;margin-bottom:12px}
+  .stage-num::before{content:"";width:8px;height:8px;background:var(--accent);border-radius:2px}
+  .stage-name{font-weight:800;font-size:clamp(.95rem,1.4vw,1.12rem);letter-spacing:-.01em;text-transform:uppercase;margin-bottom:9px}
+  .stage-desc{font-size:clamp(.84rem,1.15vw,.97rem);line-height:1.4;color:var(--text-dim)}
+
+  /* ============ SLIDE 7: RESOURCES ============ */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  @media(max-width:880px){.cards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.cards{grid-template-columns:1fr}}
+  .rcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:.2s ease}
+  .rcard:hover{border-color:var(--border-2)}
+  .rcard-top{display:flex;align-items:center;justify-content:space-between}
+  .rcard-tag{font-family:var(--ff-mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text);padding:5px 9px;border:1px solid var(--accent-line);border-radius:5px;background:var(--accent-soft)}
+  .rcard-name{font-weight:700;font-size:clamp(1.05rem,1.5vw,1.25rem);letter-spacing:-.01em}
+  .rcard-desc{font-size:clamp(.9rem,1.2vw,1rem);line-height:1.45;color:var(--text-dim);flex:1}
+  .rcard-link{display:inline-flex;align-items:center;gap:7px;font-family:var(--ff-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:4px;width:fit-content}
+  .rcard-link:hover{text-decoration:underline}
+  .rcard-no-link{font-family:var(--ff-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mono-dim);margin-top:4px}
+
+  /* ============ SLIDE 8: TAKEAWAYS ============ */
+  .checklist{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:2px;max-width:none}
+  .check-item{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.4;font-weight:500}
+  .check-item:last-child{border-bottom:none}
+  .check-mark{color:var(--accent);font-size:.7em;margin-top:.35em;flex:none}
+  .check-item b{color:var(--accent-text);font-weight:700}
+
+  /* ============ SLIDE 9: CLOSE ============ */
+  .close-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(28px,5vw,60px);align-items:center}
+  @media(max-width:860px){.close-grid{grid-template-columns:1fr;gap:32px}}
+  .contact-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:6px}
+  .contact-card .ct-name{font-weight:800;font-size:clamp(1.4rem,2.4vw,1.9rem);letter-spacing:-.02em}
+  .contact-card .ct-role{font-family:var(--ff-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mono-dim);margin-bottom:12px}
+  .contact-card a{font-family:var(--ff-mono);font-size:clamp(.95rem,1.5vw,1.15rem);letter-spacing:.02em;display:flex;align-items:center;gap:9px}
+  .bigmark{font-weight:800;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.03em;line-height:1;margin-bottom:18px}
+  .triad{font-family:var(--ff-mono);font-size:clamp(.78rem,1.3vw,1rem);letter-spacing:.22em;text-transform:uppercase;color:var(--mono-dim);margin-top:22px}
+  .triad b{color:var(--accent-text);font-weight:700}
+
+  /* ============ NOTES DRAWER ============ */
+  .notes{
+    position:fixed;left:0;right:0;bottom:54px;z-index:40;
+    background:var(--surface-2);border-top:1px solid var(--accent-line);
+    box-shadow:0 -16px 40px rgba(0,0,0,.4);
+    transform:translateY(110%);transition:transform .34s cubic-bezier(.22,1,.36,1);
+    max-height:40vh;overflow-y:auto;
+  }
+  .notes.open{transform:none}
+  .notes-inner{padding:20px clamp(20px,4vw,48px) 24px;max-width:1000px;margin:0 auto}
+  .notes-label{font-family:var(--ff-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-text);margin-bottom:12px;display:flex;align-items:center;gap:9px}
+  .notes-body{font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.6;color:var(--text)}
+
+  /* ============ MOTION / A11Y ============ */
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+    .slide-inner{transform:none}
+    .grid-bg{mask-image:none;-webkit-mask-image:none}
+  }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+
+  <!-- TOP CHROME -->
+  <header class="chrome chrome-top">
+    <span class="wordmark"><span class="mk-box">M</span>Metrik<span class="slash">/</span>ai</span>
+    <span class="deck-tag">CCA-F · PREP BRIEF</span>
+    <span class="spacer"></span>
+    <div class="controls">
+      <button class="ctrl" id="notesBtn" aria-label="Toggle speaker notes (N)" title="Speaker notes — N">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/></svg>
+      </button>
+      <button class="ctrl" id="themeBtn" aria-label="Toggle light or dark mode (T)" title="Light / dark — T">
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+      </button>
+      <button class="ctrl" id="fsBtn" aria-label="Toggle fullscreen (F)" title="Fullscreen — F">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- STAGE -->
+  <main class="stage" id="stage">
+
+    <!-- 0 · TITLE -->
+    <section class="slide is-active" data-section="00 · FIELD REPORT">
+      <div class="slide-inner">
+        <div class="title-grid">
+          <div class="title-main">
+            <span class="eyebrow">Claude Certified Architect · Foundations</span>
+            <h1 class="display hero">Passing<br>the CCA-F</h1>
+            <p class="accent-line">A field report for the team</p>
+            <p class="lead" style="margin-top:18px">Everything I'd tell you before you book the exam — including the parts the study guide and the practice mock quietly leave out.</p>
+            <p class="title-foot"><b>Tarek Abdallah</b> · Metrik<span class="slash">/</span>ai · Jun 2026</p>
+          </div>
+          <div class="panel result-card">
+            <div class="panel-head">Result · CCA-F <span class="live"><span class="dot g"></span>Pass</span></div>
+            <div style="padding-top:22px">
+              <div class="result-num">768<span>/1000</span></div>
+              <div class="result-meta">
+                <div class="r">Pass mark <b>720</b></div>
+                <div class="r">Attempt <b>01</b></div>
+                <div class="r">Verdict <b><span class="dot g"></span>Cleared</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 · THE GAP -->
+    <section class="slide" data-section="01 · THE THESIS">
+      <div class="slide-inner">
+        <span class="eyebrow">01 · The thesis</span>
+        <h2 class="display">The mock lulls you.<br>The exam doesn't.</h2>
+        <div class="compare">
+          <div class="compare-card">
+            <h3><span class="dot g"></span>The practice mock</h3>
+            <p>Questions are direct. The right answer stands out. You finish with time to spare.</p>
+            <p>You walk away feeling ready.</p>
+          </div>
+          <div class="compare-card bad">
+            <h3><span class="dot b"></span>The real exam</h3>
+            <p>Questions hide inside production scenarios. Two answers look right — one is <em>more</em> right. The clock is real.</p>
+            <p>It humbled me. And I still passed.</p>
+          </div>
+        </div>
+        <div class="punch">Passing the mock ≠ ready for the exam</div>
+      </div>
+    </section>
+
+    <!-- 2 · FACTS -->
+    <section class="slide" data-section="02 · THE SHAPE OF IT">
+      <div class="slide-inner">
+        <span class="eyebrow">02 · The shape of it</span>
+        <h2 class="display">Know what<br>you're sitting.</h2>
+        <div class="stat-strip">
+          <div class="stat"><span class="k">Questions</span><span class="v">60</span></div>
+          <div class="stat"><span class="k">Time</span><span class="v">120 min</span></div>
+          <div class="stat"><span class="k">Pass mark</span><span class="v accent">720<span style="color:var(--mono-dim);font-size:.55em"> /1000</span></span></div>
+          <div class="stat"><span class="k">Format</span><span class="v">Proctored</span></div>
+          <div class="stat"><span class="k">Cost</span><span class="v">$99<span style="color:var(--mono-dim);font-size:.55em"> /try</span></span></div>
+          <div class="stat"><span class="k">Access</span><span class="v" style="font-size:clamp(1.1rem,1.8vw,1.5rem)">Partner Net</span></div>
+        </div>
+        <div class="facts-foot">
+          <span class="chip chip--amber"><span class="dot a"></span>Valid 6 months only</span>
+          <span class="lead" style="font-size:clamp(.92rem,1.3vw,1.05rem);margin:0">The badge expires 6 months after you pass — Anthropic ties it to how fast Claude Code &amp; MCP move. <b>Time your attempt.</b></span>
+        </div>
+        <p class="domains-line">Scenario-based — 4 of 6 production scenarios, served at random. Five scored domains:</p>
+        <p class="domains-line" style="margin-top:10px;line-height:1.75">Agentic Architecture &amp; Orchestration <b>27%</b> &nbsp;·&nbsp; Claude Code Config &amp; Workflows <b>20%</b> &nbsp;·&nbsp; Prompt Engineering &amp; Structured Output <b>20%</b> &nbsp;·&nbsp; Tool Design &amp; MCP <b>18%</b> &nbsp;·&nbsp; Context Management &amp; Reliability <b>15%</b></p>
+      </div>
+    </section>
+
+    <!-- 3 · PROCTORING -->
+    <section class="slide" data-section="03 · THE PROCTORING">
+      <div class="slide-inner">
+        <span class="eyebrow">03 · The proctoring</span>
+        <h2 class="display">Eyes on screen.<br>Literally.</h2>
+        <p class="lead" style="margin-top:16px">The live proctoring is stricter than any mock simulates. Set your room up <b>before</b> exam day — you can't fix it mid-exam.</p>
+        <div class="two-col">
+          <div class="col-card watch">
+            <div class="ch">What it watches</div>
+            <ul class="ulist">
+              <li><span class="dot r"></span>Webcam + mic on the entire time</li>
+              <li><span class="dot r"></span>A full room scan before you start</li>
+              <li><span class="dot r"></span>A check for earbuds / AirPods</li>
+              <li><span class="dot r"></span>Fullscreen lock + screen share</li>
+              <li><span class="dot r"></span>Flags for glancing away or mouthing questions</li>
+            </ul>
+          </div>
+          <div class="col-card set">
+            <div class="ch">Set up before you start</div>
+            <ul class="ulist">
+              <li><span class="dot g"></span>Clear desk, bare walls, quiet room</li>
+              <li><span class="dot g"></span>No earbuds, no phone, no second monitor</li>
+              <li><span class="dot g"></span>Read in your head — don't whisper</li>
+              <li><span class="dot g"></span>Look at the screen, not around it</li>
+              <li><span class="dot g"></span>Stable internet and power</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · WHAT'S HARD -->
+    <section class="slide" data-section="04 · WHERE IT BIT ME">
+      <div class="slide-inner">
+        <span class="eyebrow">04 · Where it bit me</span>
+        <h2 class="display" style="margin-bottom:6px">The topics that<br>drew blood.</h2>
+        <div class="tcards">
+          <div class="tcard">
+            <div class="tcard-head"><span class="tcard-name">Context management</span><span class="dot r"></span></div>
+            <div class="tcard-row"><span class="tlabel caught">Got me</span><span class="ttext">Questions tested the failure modes, not the concept. "Just summarize the history" was usually wrong.</span></div>
+            <div class="tcard-row"><span class="tlabel trap">Trap</span><span class="ttext">Progressive summarization drops the facts that matter — amounts, dates, asks.</span></div>
+            <div class="tcard-row"><span class="tlabel fix">Fix</span><span class="ttext">Hard facts in a "case facts" block; trim tool output; key findings at start + end.</span></div>
+          </div>
+          <div class="tcard">
+            <div class="tcard-head"><span class="tcard-name">Batch / structured output</span><span class="dot r"></span></div>
+            <div class="tcard-row"><span class="tlabel caught">Got me</span><span class="ttext">30-hour SLA on a batched report. I chose every 6h; the answer was 4h.</span></div>
+            <div class="tcard-row"><span class="tlabel trap">Trap</span><span class="ttext">30 − 24 = 6h. But 6h wait + 24h run = 30h — zero margin.</span></div>
+            <div class="tcard-row"><span class="tlabel fix">Fix</span><span class="ttext">Size for worst case + margin. 4h windows land at 28h, guaranteed.</span></div>
+          </div>
+          <div class="tcard">
+            <div class="tcard-head"><span class="tcard-name">Skills &amp; allowlist</span><span class="dot a"></span></div>
+            <div class="tcard-row"><span class="tlabel caught">Got me</span><span class="ttext">Assumes you've configured it — <code>allowed-tools</code>, <code>context: fork</code>, scoping. No bluffing.</span></div>
+            <div class="tcard-row"><span class="tlabel trap">Trap</span><span class="ttext">Cramming it as trivia, or over-arming an agent "just in case."</span></div>
+            <div class="tcard-row"><span class="tlabel fix">Fix</span><span class="ttext">Scope tight (4–5 tools, not 18); lock skills with <code>allowed-tools</code>; coordinator needs <code>Task</code>.</span></div>
+          </div>
+          <div class="tcard">
+            <div class="tcard-head"><span class="tcard-name">Error reduction</span><span class="dot a"></span></div>
+            <div class="tcard-row"><span class="tlabel caught">Got me</span><span class="ttext">Stratified sampling showed up — and the mocks never cover it.</span></div>
+            <div class="tcard-row"><span class="tlabel trap">Trap</span><span class="ttext">Treating the mock as the syllabus.</span></div>
+            <div class="tcard-row"><span class="tlabel fix">Fix</span><span class="ttext">Learn the guide, not just the mock. (Domain 5: confidence calibration.)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · ROADMAP -->
+    <section class="slide" data-section="05 · THE ROADMAP">
+      <div class="slide-inner">
+        <span class="eyebrow">05 · The roadmap</span>
+        <h2 class="display">How to actually<br>get ready.</h2>
+        <div class="pipeline">
+          <div class="stage-card"><div class="stage-num">01</div><div class="stage-name">Learn</div><p class="stage-desc">Anthropic Academy courses. Necessary — not sufficient.</p></div>
+          <div class="stage-card"><div class="stage-num">02</div><div class="stage-name">Build</div><p class="stage-desc">Ship one real project. Get it validated by another team.</p></div>
+          <div class="stage-card"><div class="stage-num">03</div><div class="stage-name">Pair</div><p class="stage-desc">Sit with someone who's passed — before you book.</p></div>
+          <div class="stage-card"><div class="stage-num">04</div><div class="stage-name">Go deeper</div><p class="stage-desc">The mock isn't enough. Use extra resources.</p></div>
+          <div class="stage-card"><div class="stage-num">05</div><div class="stage-name">Rehearse</div><p class="stage-desc">A full timed mock under real proctoring conditions.</p></div>
+          <div class="stage-card"><div class="stage-num">06</div><div class="stage-name">Sit it</div><p class="stage-desc">Now book the exam.</p></div>
+        </div>
+        <div class="punch">Don't book the exam without a real, validated project</div>
+      </div>
+    </section>
+
+    <!-- 6 · RESOURCES -->
+    <section class="slide" data-section="06 · THE STACK">
+      <div class="slide-inner">
+        <span class="eyebrow">06 · The stack</span>
+        <h2 class="display">What I'd put<br>in your hands.</h2>
+        <div class="cards">
+          <div class="rcard">
+            <div class="rcard-top"><span class="rcard-tag">Foundation</span><span class="dot g"></span></div>
+            <h3 class="rcard-name">Anthropic Academy</h3>
+            <p class="rcard-desc">13 free courses. The official foundation — start here.</p>
+            <span class="rcard-no-link">Official · Free</span>
+          </div>
+          <div class="rcard">
+            <div class="rcard-top"><span class="rcard-tag">Blueprint</span><span class="dot b"></span></div>
+            <h3 class="rcard-name">Foundations Exam Guide</h3>
+            <p class="rcard-desc">The official blueprint — domains, weights, the 6 scenarios, and sample questions. Read this first.</p>
+            <a class="rcard-link" href="https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F8lsy243ftffjjy1cx9lm3o2bw%2Fpublic%2F1773274827%2FClaude+Certified+Architect+%E2%80%93+Foundations+Certification+Exam+Guide.pdf" target="_blank" rel="noopener">Open →</a>
+          </div>
+          <div class="rcard">
+            <div class="rcard-top"><span class="rcard-tag">Deep dive</span><span class="dot b"></span></div>
+            <h3 class="rcard-name">NotebookLM (mine)</h3>
+            <p class="rcard-desc">What I built to go deeper than the mock could take me.</p>
+            <a class="rcard-link" href="https://notebooklm.google.com/notebook/1ed169dc-064a-4417-8fd9-585f4456cab0" target="_blank" rel="noopener">Open →</a>
+          </div>
+          <div class="rcard">
+            <div class="rcard-top"><span class="rcard-tag">Calibration</span><span class="dot a"></span></div>
+            <h3 class="rcard-name">Official Mock Exam</h3>
+            <p class="rcard-desc">Anthropic's practice exam — same scenarios and format as the real thing. Login + Partner Network access needed.</p>
+            <a class="rcard-link" href="https://anthropic.skilljar.com/anthropic-certification-practice-exam" target="_blank" rel="noopener">Open →</a>
+          </div>
+          <div class="rcard">
+            <div class="rcard-top"><span class="rcard-tag">Dress rehearsal</span><span class="dot g"></span></div>
+            <h3 class="rcard-name">Cyberskill Mock</h3>
+            <p class="rcard-desc">Real conditions: 120-min timed, proctoring sim, domain radar. Unofficial.</p>
+            <a class="rcard-link" href="https://claude-certified-architect-mock-exam-cyberskill.vercel.app" target="_blank" rel="noopener">Open →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · TAKEAWAYS -->
+    <section class="slide" data-section="07 · TAKEAWAYS">
+      <div class="slide-inner">
+        <span class="eyebrow">07 · Takeaways</span>
+        <h2 class="display">Your move.</h2>
+        <ul class="checklist">
+          <li class="check-item"><span class="check-mark">◆</span><span>Don't sit it without a <b>real, validated project</b> behind you.</span></li>
+          <li class="check-item"><span class="check-mark">◆</span><span>Treat the mock as a <b>warm-up</b>, not a verdict.</span></li>
+          <li class="check-item"><span class="check-mark">◆</span><span>Pair with someone who's passed — <b>that's me, come find me.</b></span></li>
+          <li class="check-item"><span class="check-mark">◆</span><span>Lock your <b>proctoring setup</b> before exam day.</span></li>
+          <li class="check-item"><span class="check-mark">◆</span><span>Mind the <b>6-month clock</b> — sit it when you'll actually use it.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8 · CLOSE -->
+    <section class="slide" data-section="08 · OVER TO YOU">
+      <div class="slide-inner">
+        <div class="close-grid">
+          <div>
+            <span class="eyebrow">08 · Over to you</span>
+            <h2 class="display hero" style="font-size:clamp(2.2rem,5.4vw,4.2rem)">Let's get you<br>certified.</h2>
+            <p class="lead" style="margin-top:18px">Grab 30 minutes before you book. I've sat it — I'll help you get ready, and tell you if I believe you're ready for it.</p>
+            <p class="triad">Prepare<b> · </b>Prove<b> · </b>Pass</p>
+          </div>
+          <div>
+            <div class="bigmark">Metrik<span class="slash">/</span>ai</div>
+            <div class="contact-card">
+              <span class="eyebrow" style="margin-bottom:6px">Contact</span>
+              <span class="ct-name">Tarek Abdallah</span>
+              <span class="ct-role">CCA-F · Certified Architect</span>
+              <a href="mailto:tarek.a@metrikai.ca"><span class="dot b"></span>tarek.a@metrikai.ca</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM CHROME -->
+  <footer class="chrome chrome-bottom">
+    <span class="section-tag" id="sectionTag">00 · FIELD REPORT</span>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="counter"><b id="curNum">01</b> / <span id="totNum">09</span></span>
+    <span class="keyhint">← → move</span>
+    <div class="navbtns">
+      <button class="navbtn" id="prevBtn" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="navbtn" id="nextBtn" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </footer>
+
+  <!-- NOTES DRAWER -->
+  <aside class="notes" id="notes" aria-live="polite">
+    <div class="notes-inner">
+      <div class="notes-label"><span class="dot b"></span>Speaker notes · <span id="notesSlideNum">Slide 01</span></div>
+      <div class="notes-body" id="notesBody"></div>
+    </div>
+  </aside>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var i = 0;
+
+  var notes = [
+    "Open with the honest headline: I passed — 768 out of 1000. Pass mark is 720, so I cleared it, but not by the margin I wanted. That gap is the whole reason for this talk. This isn't a victory lap; it's the brief I wish I'd had.",
+    "The single most important thing: the practice mock makes you feel ready, and the real exam is a different animal. Questions are indirect and wrapped in scenarios, the right answers sit close together, and the clock matters. Practice only on the mock and you'll walk in overconfident — like I almost did.",
+    "Quick facts so you know what you're booking: 60 questions, 120 minutes, 720 to pass, proctored, $99, and you need Partner Network access — your org joins for free. Every question is wrapped in a production scenario, not trivia. There are five scored domains — the biggest is agentic architecture and orchestration at 27 percent, so weight your study time toward it. And the badge only lasts 6 months, so don't sit it a year before you'll use it.",
+    "Don't underestimate the proctoring — it's stricter than any mock. Camera and mic the whole time, a room scan, an AirPods check, fullscreen and screen share, and it flags you for looking away or mouthing the questions. Set your room up the night before. You can't fix a messy desk mid-exam.",
+    "These four caught me, each with a clean lesson. Context management: the questions tested failure modes, not the idea — so don't just summarize history, pin the hard facts in a separate block. Batch: a reporting agent with a 30-hour SLA — I went with every 6 hours, but that's exactly 30 with zero margin, so the answer was 4-hour windows. Skills and allowlist assume you've actually configured it, so get hands-on first. And error reduction — stratified sampling — was in the official guide but never in the mocks, which is exactly why the mock alone isn't enough.",
+    "If I were prepping you, this is the order. Do the courses, but don't stop there. Build a real project and get another team to validate it — ideally a team that's passed. Sit with someone who's done it. Go beyond the mock. Do one full timed rehearsal under proctoring conditions. Then book it. The big one: don't book without a real, validated project.",
+    "These are the resources I'd hand you. Academy is the foundation. The handbook for patterns. My NotebookLM to go deeper. The official mock to calibrate. And Cyberskill for a real dress rehearsal — timed, proctored-style, with a domain radar so you can see your weak spots.",
+    "So — your move. Don't sit it without a validated project. Treat the mock as a warm-up. Pair with someone who's passed; come find me. Lock your setup before exam day. And mind the 6-month clock.",
+    "That's it. I'm offering to validate your project or give you 30 minutes before you book. I've sat it — I'll tell you straight whether you're ready. My email's on screen. Go get certified."
+  ];
+
+  var fill = document.getElementById('progressFill');
+  var curNum = document.getElementById('curNum');
+  var totNum = document.getElementById('totNum');
+  var sectionTag = document.getElementById('sectionTag');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var notesBody = document.getElementById('notesBody');
+  var notesSlideNum = document.getElementById('notesSlideNum');
+
+  totNum.textContent = pad(total);
+
+  function pad(n){return (n<10?'0':'')+n;}
+
+  function render(){
+    slides.forEach(function(s,idx){ s.classList.toggle('is-active', idx===i); });
+    fill.style.width = ((i+1)/total*100) + '%';
+    curNum.textContent = pad(i+1);
+    sectionTag.textContent = slides[i].getAttribute('data-section') || '';
+    prevBtn.disabled = (i===0);
+    nextBtn.disabled = (i===total-1);
+    notesBody.textContent = notes[i] || '';
+    notesSlideNum.textContent = 'Slide ' + pad(i+1);
+  }
+
+  function go(n){ i = Math.max(0, Math.min(total-1, n)); render(); }
+  function next(){ go(i+1); }
+  function prev(){ go(i-1); }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // THEME
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  var iconMoon = document.getElementById('iconMoon');
+  var iconSun = document.getElementById('iconSun');
+  function setTheme(t){
+    root.setAttribute('data-theme', t);
+    var light = (t==='light');
+    iconMoon.style.display = light ? 'none':'block';
+    iconSun.style.display = light ? 'block':'none';
+    themeBtn.classList.toggle('is-on', light);
+  }
+  themeBtn.addEventListener('click', function(){
+    setTheme(root.getAttribute('data-theme')==='dark' ? 'light':'dark');
+  });
+
+  // NOTES
+  var notesEl = document.getElementById('notes');
+  var notesBtn = document.getElementById('notesBtn');
+  function toggleNotes(){
+    var open = notesEl.classList.toggle('open');
+    notesBtn.classList.toggle('is-on', open);
+  }
+  notesBtn.addEventListener('click', toggleNotes);
+
+  // FULLSCREEN
+  var fsBtn = document.getElementById('fsBtn');
+  fsBtn.addEventListener('click', function(){
+    if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
+    else if(document.exitFullscreen){ document.exitFullscreen(); }
+  });
+
+  // KEYS
+  window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'){ next(); e.preventDefault(); }
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){ prev(); e.preventDefault(); }
+    else if(k==='Home'){ go(0); e.preventDefault(); }
+    else if(k==='End'){ go(total-1); e.preventDefault(); }
+    else if(k==='n'||k==='N'){ toggleNotes(); }
+    else if(k==='t'||k==='T'){ themeBtn.click(); }
+    else if(k==='f'||k==='F'){ fsBtn.click(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
